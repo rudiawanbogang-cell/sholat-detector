@@ -58,20 +58,6 @@
     }
     .stat-label { font-size: 11px; color: #94a3b8; }
     .stat-val { font-size: 14px; font-weight: 800; color: #38bdf8; margin-top: 2px; line-height: 1.3; }
-    .auto-box {
-      margin-top: 10px;
-      background: #111c33;
-      border: 1px solid #1e3a5f;
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .auto-label { font-size: 11px; color: #94a3b8; }
-    .auto-timer { font-size: 22px; font-weight: 900; color: #facc15; }
-    .auto-timer.active { color: #34d399; }
     .jadwal-row {
       display: flex;
       justify-content: space-between;
@@ -90,60 +76,6 @@
     }
     .chip strong { display: block; font-size: 13px; color: #facc15; margin-top: 2px; }
     .chip.active { border: 1px solid #10b981; background: #064e3b; }
-    .rule-note {
-      margin-top: 10px;
-      font-size: 11px;
-      color: #94a3b8;
-      line-height: 1.45;
-    }
-    .msg {
-      margin-top: 8px;
-      font-size: 13px;
-      color: #cbd5e1;
-      line-height: 1.45;
-      background: #1e293b;
-      padding: 10px 12px;
-      border-radius: 10px;
-    }
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    button {
-      flex: 1;
-      min-width: 140px;
-      padding: 11px 12px;
-      border: none;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .btn-gps { background: #0ea5e9; color: #041926; }
-    .btn-claim { background: #10b981; color: #042f2e; }
-    button:active { transform: scale(0.98); }
-    .list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
-    .item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #1e293b;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      gap: 8px;
-    }
-    .pill {
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
-    .good { background: #065f46; color: #a7f3d0; }
-    .mid { background: #78350f; color: #fde68a; }
-    .weak { background: #7f1d1d; color: #fecaca; }
   </style>
 </head>
 <body>
@@ -168,38 +100,7 @@
       </div>
     </div>
 
-    <div class="auto-box">
-      <div>
-        <div class="auto-label">AUTO-CATAT BERTAHAN &gt; 5 MENIT DI RADIUS SAMA</div>
-        <div style="font-size:12px;color:#cbd5e1;margin-top:2px;" id="stayMosqueInfo">Menunggu posisi ≤ 20m dari masjid</div>
-      </div>
-      <div class="auto-timer" id="stayTimer">05:00</div>
-    </div>
-
     <div class="jadwal-row" id="prayerChips"></div>
-
-    <div class="rule-note">
-      Aturan Poin (jarak maks. <strong>20m</strong> dari masjid berdasarkan referensi posisi): terlambat ≤ 30 menit = <strong>+27 poin</strong>; terlambat &gt; 30 menit = <strong>+1 poin</strong>; di luar 20m = <strong>0 poin</strong>. Auto-kalibrasi aktif saat buka aplikasi &amp; saat jadwal sholat masuk.
-    </div>
-
-    <div class="msg" id="statusBox">
-      Auto-kalibrasi sedang memindai lokasi perangkat (GPS/Wi-Fi/Seluler), referensi posisi, dan jadwal sholat...
-    </div>
-
-    <div class="actions">
-      <button class="btn-gps" id="gpsBtn">Kalibrasi GPS</button>
-      <button class="btn-claim" id="claimBtn">Catat Poin Sekarang</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="top-bar" style="font-size:13px;">
-      <span>Masjid Berdasarkan Referensi Posisi</span>
-      <span id="gpsAcc" style="color:#94a3b8;font-size:12px;">Akurasi: -</span>
-    </div>
-    <div class="list" id="mosqueList">
-      <div class="item" style="color:#94a3b8;">Belum ada data masjid dimuat.</div>
-    </div>
   </div>
 
   <script>
@@ -246,14 +147,7 @@
     const areaRefBox = document.getElementById('areaRefBox');
     const nearestPrayerEl = document.getElementById('nearestPrayer');
     const nearestMosqueEl = document.getElementById('nearestMosque');
-    const stayTimerEl = document.getElementById('stayTimer');
-    const stayMosqueInfoEl = document.getElementById('stayMosqueInfo');
     const prayerChipsEl = document.getElementById('prayerChips');
-    const statusBox = document.getElementById('statusBox');
-    const gpsAccEl = document.getElementById('gpsAcc');
-    const mosqueListEl = document.getElementById('mosqueList');
-    const gpsBtn = document.getElementById('gpsBtn');
-    const claimBtn = document.getElementById('claimBtn');
 
     let totalScore = 0;
     let userPos = null;
@@ -265,7 +159,6 @@
     let timingsMinutes = null;
     let closestPrayerInfo = null;
     let mosques = [];
-    let referenceSourceNote = '';
     let claimedKeys = new Set();
     let autoCalibratedPrayers = new Set();
     let watchId = null;
@@ -296,20 +189,6 @@
       const h = String(Math.floor(norm / 60)).padStart(2, '0');
       const m = String(norm % 60).padStart(2, '0');
       return `${h}:${m}`;
-    }
-
-    function formatMMSS(sec) {
-      const s = Math.max(0, Math.floor(sec));
-      const mm = String(Math.floor(s / 60)).padStart(2, '0');
-      const ss = String(s % 60).padStart(2, '0');
-      return `${mm}:${ss}`;
-    }
-
-    function accuracyBadge(acc) {
-      if (!isFinite(acc)) return `<span class="pill weak">Tidak ada data</span>`;
-      if (acc <= 20) return `<span class="pill good">Sangat Baik (±${Math.round(acc)}m)</span>`;
-      if (acc <= 60) return `<span class="pill mid">Cukup (±${Math.round(acc)}m)</span>`;
-      return `<span class="pill weak">Kasar / Wi-Fi-Seluler (±${Math.round(acc)}m)</span>`;
     }
 
     function getActiveReferencePos() {
@@ -362,10 +241,9 @@
         const minutesAfterPrayer = ((nowMin - pMin) + 1440) % 1440;
         const calKey = `${todayStr}_${p.key}`;
 
-        // Picu auto-kalibrasi saat tepat masuk jadwal sholat (0-2 menit setelah jadwal)
         if (minutesAfterPrayer <= 2 && !autoCalibratedPrayers.has(calKey)) {
           autoCalibratedPrayers.add(calKey);
-          runCalibration(`jadwal ${p.label} (${formatMinutesToHHMM(pMin)})`);
+          runAutoCalibration();
           break;
         }
       }
@@ -432,9 +310,7 @@
           timingsMinutes[p.key] = parseHHMMToMinutes(t[p.key]);
         }
         evaluateNearestPrayer();
-      } catch (e) {
-        statusBox.textContent = 'Gagal mengambil jadwal sholat. Periksa koneksi internet/seluler.';
-      }
+      } catch (_) {}
     }
 
     async function queryOverpass(query) {
@@ -460,7 +336,6 @@
       const matched = REGIONAL_REFERENCE_MOSQUES.find(r => r.matchRegex.test(labelText || ''));
       if (matched) {
         mosques = matched.items.map(item => ({ ...item, dist: 0 }));
-        referenceSourceNote = `Referensi wilayah: ${labelText || 'Area Sekitar'}`;
       } else {
         mosques = [
           {
@@ -472,7 +347,6 @@
             dist: 0
           }
         ];
-        referenceSourceNote = `Acuan koordinat referensi: ${refLat.toFixed(5)}, ${refLon.toFixed(5)}`;
       }
       recalculateMosqueDistances();
     }
@@ -513,7 +387,6 @@
         lastMosqueFetchPos = { lat: refLat, lon: refLon };
         if (parsed.length > 0) {
           mosques = parsed;
-          referenceSourceNote = `Data peta sekitar referensi (${labelText || `${refLat.toFixed(4)}, ${refLon.toFixed(4)}`})`;
           recalculateMosqueDistances();
         } else {
           applyRegionalReferenceMosques(refLat, refLon, labelText);
@@ -540,49 +413,26 @@
 
     function calculateSholatPoints(diffMin, distMeters, accuracyMeters = Infinity) {
       const effDist = effectiveDistance(distMeters, accuracyMeters);
-      if (effDist > MAX_MOSQUE_DISTANCE_M) {
-        return { pts: 0, effDist, reason: `Jarak ${Math.round(distMeters)}m melebihi batas 20m` };
-      }
-
-      if (diffMin <= LATE_TOLERANCE_MIN) {
-        return { pts: PTS_ON_TIME, effDist, reason: `Dalam ≤ 20m & selisih/terlambat ≤ ${LATE_TOLERANCE_MIN} menit` };
-      }
-
-      return { pts: PTS_LATE, effDist, reason: `Dalam ≤ 20m & terlambat > ${LATE_TOLERANCE_MIN} menit` };
+      if (effDist > MAX_MOSQUE_DISTANCE_M) return 0;
+      if (diffMin <= LATE_TOLERANCE_MIN) return PTS_ON_TIME;
+      return PTS_LATE;
     }
 
-    function attemptRecordPoints(isAuto = false) {
-      if (!closestPrayerInfo || mosques.length === 0) {
-        if (!isAuto) {
-          statusBox.textContent = 'Muat jadwal sholat dan lokasi masjid terlebih dahulu (tekan Kalibrasi GPS).';
-        }
-        return false;
-      }
+    function autoRecordPoints() {
+      if (!closestPrayerInfo || mosques.length === 0) return false;
 
       const nearestM = mosques[0];
       const todayStr = new Date().toISOString().slice(0, 10);
       const claimId = `${todayStr}_${closestPrayerInfo.key}`;
 
-      if (claimedKeys.has(claimId)) {
-        if (!isAuto) {
-          statusBox.innerHTML = `Poin untuk waktu <strong>${closestPrayerInfo.label}</strong> hari ini sudah pernah dicatat.`;
-        }
-        return false;
-      }
+      if (claimedKeys.has(claimId)) return false;
 
-      const evalRes = calculateSholatPoints(closestPrayerInfo.diffMin, nearestM.dist, bestAccuracy);
-      if (evalRes.pts <= 0) {
-        if (!isAuto) {
-          statusBox.innerHTML = `Tidak ada tambahan poin (<strong>0 poin</strong>): ${evalRes.reason} pada <strong>${nearestM.name}</strong>.`;
-        }
-        return false;
-      }
+      const pts = calculateSholatPoints(closestPrayerInfo.diffMin, nearestM.dist, bestAccuracy);
+      if (pts <= 0) return false;
 
       claimedKeys.add(claimId);
-      totalScore += evalRes.pts;
+      totalScore += pts;
       totalScoreEl.textContent = String(totalScore);
-      const modeLabel = isAuto ? 'Otomatis (> 5 menit di radius sama)' : 'Manual';
-      statusBox.innerHTML = `Berhasil dicatat (${modeLabel}): <strong>+${evalRes.pts} poin</strong> di <strong>${nearestM.name}</strong> (${closestPrayerInfo.label} | ${evalRes.reason}).`;
       return true;
     }
 
@@ -591,35 +441,6 @@
       nearestMosqueEl.textContent = nearest
         ? `${nearest.name} (${Math.round(nearest.dist)} m)`
         : (areaLabel ? `Sekitar ${areaLabel}` : '-');
-
-      if (mosques.length === 0) {
-        mosqueListEl.innerHTML = `<div class="item" style="color:#94a3b8;">Belum ada masjid terdeteksi. Tekan Kalibrasi GPS untuk memindai ulang.</div>`;
-        return;
-      }
-
-      const sourceNote = referenceSourceNote
-        ? `<div class="item" style="color:#cbd5e1;font-size:12px;">${referenceSourceNote}</div>`
-        : '';
-
-      mosqueListEl.innerHTML = `
-        <div class="item">
-          <span>Kualitas Lokasi Saat Ini</span>
-          ${accuracyBadge(bestAccuracy)}
-        </div>
-        ${sourceNote}
-        ${mosques.slice(0, 8).map(m => {
-          const evalRes = calculateSholatPoints(closestPrayerInfo?.diffMin ?? 999, m.dist, bestAccuracy);
-          return `
-            <div class="item">
-              <div>
-                <strong>${m.name}</strong>
-                <div style="font-size:12px;color:#94a3b8;">${m.address ? m.address + ' • ' : ''}Jarak: ${Math.round(m.dist)} m</div>
-              </div>
-              <span style="color:#34d399;font-weight:700;">+${evalRes.pts} pts</span>
-            </div>
-          `;
-        }).join('')}
-      `;
     }
 
     function acceptLocationSample(lat, lon, accuracy) {
@@ -633,22 +454,17 @@
         userPos = { lat, lon };
         if (!referencePos) referencePos = { lat, lon };
         bestAccuracy = Math.min(bestAccuracy, acc);
-        gpsAccEl.textContent = `Akurasi: ±${Math.round(acc)}m`;
         renderAreaReference();
         recalculateMosqueDistances();
       }
     }
 
-    function runCalibration(sourceLabel = 'manual') {
-      if (!navigator.geolocation) {
-        statusBox.textContent = 'Browser tidak mendukung Geolocation.';
-        return;
-      }
+    function runAutoCalibration() {
+      if (!navigator.geolocation) return;
 
       if (watchId !== null) navigator.geolocation.clearWatch(watchId);
 
       bestAccuracy = Infinity;
-      statusBox.innerHTML = `Kalibrasi lokasi (${sourceLabel}): memindai GPS/Wi-Fi/Seluler, referensi posisi, jadwal sholat, dan masjid sekitar...`;
 
       watchId = navigator.geolocation.watchPosition(
         async (pos) => {
@@ -674,13 +490,9 @@
           if (movedForMosque || mosques.length === 0) {
             await fetchMosquesByReference(activeRef.lat, activeRef.lon, areaLabel, 3000);
           }
-
-          const topMosque = mosques[0];
-          statusBox.innerHTML = `Kalibrasi (${sourceLabel}) aktif (<strong>±${Math.round(accuracy)}m</strong>). Jadwal: <strong>${closestPrayerInfo?.label || '-'}</strong> | Masjid terdekat: <strong>${topMosque ? `${topMosque.name} (${Math.round(topMosque.dist)}m)` : '-'}</strong>.`;
         },
-        (err) => {
-          areaRefBox.innerHTML = `<strong>Referensi Posisi:</strong> Menunggu izin lokasi atau klik <strong>Kalibrasi GPS</strong>.`;
-          statusBox.textContent = `Gagal membaca lokasi otomatis (${err.message}). Pastikan izin lokasi aktif, GPS/jaringan menyala, dan tekan Kalibrasi GPS.`;
+        () => {
+          areaRefBox.innerHTML = `<strong>Referensi Posisi:</strong> Menunggu izin lokasi perangkat...`;
         },
         { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
       );
@@ -699,11 +511,6 @@
         stayAnchorPos = null;
         stayMosqueId = null;
         staySeconds = 0;
-        stayTimerEl.classList.remove('active');
-        stayTimerEl.textContent = formatMMSS(REQUIRED_STAY_SECONDS);
-        stayMosqueInfoEl.textContent = nearest
-          ? `Terdekat: ${nearest.name} (${Math.round(nearest.dist)}m — butuh ≤ 20m)`
-          : 'Menunggu lokasi masjid ≤ 20m';
         return;
       }
 
@@ -721,26 +528,23 @@
         }
       }
 
-      stayTimerEl.classList.add('active');
-      const remaining = Math.max(0, REQUIRED_STAY_SECONDS - staySeconds);
-      stayTimerEl.textContent = formatMMSS(remaining);
-      stayMosqueInfoEl.textContent = `${nearest.name} • Durasi: ${formatMMSS(staySeconds)}`;
-
       if (staySeconds > REQUIRED_STAY_SECONDS) {
         staySeconds = 0;
         stayAnchorPos = { lat: refPos.lat, lon: refPos.lon };
-        attemptRecordPoints(true);
+        autoRecordPoints();
       }
     }, 500);
 
-    gpsBtn.addEventListener('click', () => runCalibration('manual'));
-    claimBtn.addEventListener('click', () => attemptRecordPoints(false));
-
     setInterval(evaluateNearestPrayer, 15000);
 
-    // Auto-kalibrasi saat pertama kali buka aplikasi
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        runAutoCalibration();
+      }
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
-      runCalibration('buka aplikasi');
+      runAutoCalibration();
     });
   </script>
 </body>
